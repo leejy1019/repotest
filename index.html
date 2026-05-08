@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git 협업 컨벤션 가이드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f6f3;
+    --bg3: #ededea;
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #a0a09c;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --green-bg: #eaf3de;
+    --green-text: #3b6d11;
+    --red-bg: #fcebeb;
+    --red-text: #a32d2d;
+    --blue-bg: #e6f1fb;
+    --blue-text: #0c447c;
+    --gray-bg: #f1efe8;
+    --gray-text: #444441;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Noto Sans KR', sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 48px 40px 80px;
+    max-width: 780px;
+    margin: 0 auto;
+    font-size: 15px;
+  }
+
+  .doc-title {
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.4px;
+    margin-bottom: 10px;
+  }
+  .doc-subtitle {
+    font-size: 14.5px;
+    color: var(--text2);
+    line-height: 1.75;
+    margin-bottom: 40px;
+  }
+
+  hr {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 36px 0;
+  }
+
+  .section { margin-bottom: 36px; }
+
+  .section-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .section-body {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.75;
+    margin-bottom: 14px;
+  }
+
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-bottom: 20px;
+  }
+  .flow-item {
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 5px 12px;
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .flow-arrow {
+    font-size: 13px;
+    color: var(--text3);
+    padding: 0 7px;
+  }
+
+  .reason-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .reason-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .reason-card-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .reason-card-body {
+    font-size: 12.5px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .code-block {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.8;
+    margin-bottom: 14px;
+  }
+  .code-comment { color: var(--text3); }
+
+  .table-wrap {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead tr { background: var(--bg2); }
+  th {
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 500;
+    color: var(--text2);
+    font-size: 12px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    color: var(--text);
+    border-bottom: 0.5px solid var(--border);
+    vertical-align: top;
+    line-height: 1.65;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+  .badge-red { background: var(--red-bg); color: var(--red-text); }
+  .badge-gray { background: var(--gray-bg); color: var(--gray-text); }
+
+  .example-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-family: var(--mono);
+    line-height: 1.65;
+  }
+  .mark { flex-shrink: 0; margin-top: 1px; }
+  .ok { color: var(--green-text); }
+  .no { color: var(--red-text); }
+  .hint { color: var(--text3); font-family: var(--sans); font-size: 12px; margin-top: 2px; }
+
+  .note {
+    background: var(--bg2);
+    border-left: 2px solid var(--border2);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+
+  .step-list { list-style: none; }
+  .step-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-top: 1px;
+  }
+  .step-content { flex: 1; }
+  .step-title {
+    font-size: 14.5px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .step-desc {
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+  .step-code {
+    display: inline;
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--bg3);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .gap { height: 12px; }
+
+  @media (max-width: 520px) {
+    body { padding: 32px 20px 60px; }
+    .reason-grid { grid-template-columns: 1fr; }
+    .flow { gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<h1 class="doc-title">Git 협업 컨벤션 가이드</h1>
+<p class="doc-subtitle">팀원 모두가 같은 방식으로 작업하면 충돌 없이 편하게 협업할 수 있습니다.<br>각 규칙의 이유를 함께 적었으니 참고해 주세요.</p>
+
+<hr>
+
+<!-- 이슈 -->
+<div class="section">
+  <p class="section-label">이슈 관리</p>
+  <p class="section-title">이슈와 브랜치, PR은 번호로 연결됩니다</p>
+  <p class="section-body">GitHub에서 이슈를 만들면 번호가 자동으로 붙습니다. 이 번호를 브랜치 이름과 PR 제목에 포함하면 어떤 맥락에서 시작된 작업인지 한눈에 파악할 수 있습니다.</p>
+  <div class="flow">
+    <div class="flow-item">이슈 #23 생성</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-item">feat/23-login-page</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-item">[feat] 로그인 페이지 추가 (#23)</div>
+  </div>
+
+  <p class="section-title" style="font-size:15px; margin-top:4px;">이슈를 작게 나누는 걸 권장하는 이유</p>
+  <div class="reason-grid">
+    <div class="reason-card">
+      <p class="reason-card-title">리뷰가 쉬워집니다</p>
+      <p class="reason-card-body">코드 변경 범위가 작을수록 리뷰어가 꼼꼼히 살펴볼 수 있습니다.</p>
+    </div>
+    <div class="reason-card">
+      <p class="reason-card-title">진행 상황이 보입니다</p>
+      <p class="reason-card-body">무엇이 완료됐고 무엇이 남았는지 팀 전체가 파악할 수 있습니다.</p>
+    </div>
+    <div class="reason-card">
+      <p class="reason-card-title">충돌이 줄어듭니다</p>
+      <p class="reason-card-body">한 번에 많은 코드를 건드릴수록 팀원 코드와 충돌 가능성이 높아집니다.</p>
+    </div>
+    <div class="reason-card">
+      <p class="reason-card-title">막혀도 다른 작업을 이어갈 수 있습니다</p>
+      <p class="reason-card-body">하나가 지연되더라도 다른 이슈 작업을 병행할 수 있습니다.</p>
+    </div>
+  </div>
+  <div class="code-block">
+    <span class="code-comment">// 권장하지 않는 예</span><br>
+    로그인 기능 전체 구현<br><br>
+    <span class="code-comment">// 권장하는 예 — 작게 나눈 경우</span><br>
+    로그인 페이지 UI 만들기<br>
+    로그인 API 연결하기<br>
+    로그인 유효성 검사 추가하기
+  </div>
+</div>
+
+<hr>
+
+<!-- 브랜치 -->
+<div class="section">
+  <p class="section-label">브랜치</p>
+  <p class="section-title">브랜치 종류</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>브랜치</th><th>용도</th><th>직접 커밋</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-gray">main</span></td>
+          <td>완성된 코드만 있는 배포용 브랜치</td>
+          <td style="color:var(--red-text); font-weight:500;">금지</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">feat/...</span></td>
+          <td>새로운 기능을 개발할 때</td>
+          <td style="color:var(--green-text); font-weight:500;">가능</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">fix/...</span></td>
+          <td>버그를 수정할 때</td>
+          <td style="color:var(--green-text); font-weight:500;">가능</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-gray">develop</span></td>
+          <td>기능 개발 완료 후 머지 대상이 되는 기본 브랜치 (팀 논의 후 결정)</td>
+          <td style="color:var(--text3);">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="section-title">브랜치 이름 규칙</p>
+  <div class="code-block">타입/#이슈번호-작업내용</div>
+  <div class="note">영어 소문자만 사용하고, 이슈 번호를 반드시 포함해 주세요.</div>
+
+  <div class="example-row ok"><span class="mark">✓</span> feat/23-login-page</div>
+  <div class="example-row ok"><span class="mark">✓</span> feat/45-dark-mode</div>
+  <div class="example-row ok"><span class="mark">✓</span> fix/12-login-error</div>
+  <div class="gap"></div>
+  <div class="example-row no"><span class="mark">✗</span><span>Feat/LoginPage <span class="hint">— 대문자 사용 금지</span></span></div>
+  <div class="example-row no"><span class="mark">✗</span><span>fix/로그인버그 <span class="hint">— 한글 사용 금지</span></span></div>
+  <div class="example-row no"><span class="mark">✗</span><span>my-branch <span class="hint">— 타입·이슈번호 없음</span></span></div>
+</div>
+
+<hr>
+
+<!-- 커밋 -->
+<div class="section">
+  <p class="section-label">커밋 메시지</p>
+  <p class="section-title">형식</p>
+  <div class="code-block">타입: 무엇을 했는지 한 줄 설명</div>
+
+  <div class="table-wrap" style="margin-bottom:18px">
+    <table>
+      <thead><tr><th>타입</th><th>사용 시점</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-green">feat</span></td><td>새로운 기능을 추가했을 때</td></tr>
+        <tr><td><span class="badge badge-red">fix</span></td><td>버그를 고쳤을 때</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="example-row ok"><span class="mark">✓</span> feat: 로그인 페이지 추가</div>
+  <div class="example-row ok"><span class="mark">✓</span> feat: 다크모드 버튼 추가</div>
+  <div class="example-row ok"><span class="mark">✓</span> fix: 로그인 후 리다이렉트 오류 수정</div>
+  <div class="gap"></div>
+  <div class="example-row no"><span class="mark">✗</span><span>수정 <span class="hint">— 뭘 수정했는지 알 수 없음</span></span></div>
+  <div class="example-row no"><span class="mark">✗</span><span>aaaa <span class="hint">— 의미 없는 메시지</span></span></div>
+  <div class="example-row no"><span class="mark">✗</span><span>작업중 <span class="hint">— 완료된 작업만 커밋</span></span></div>
+  <div class="gap"></div>
+  <div class="note">하나의 작업 = 하나의 커밋. 여러 작업을 묶어서 커밋하면 나중에 되돌리거나 파악하기 어려워집니다.</div>
+</div>
+
+<hr>
+
+<!-- PR -->
+<div class="section">
+  <p class="section-label">Pull Request</p>
+  <p class="section-title">PR 제목 형식</p>
+  <div class="code-block">[타입] 작업 내용 요약 (#이슈번호)</div>
+  <div class="example-row ok" style="margin-bottom:5px;"><span class="mark">✓</span> [feat] 로그인 페이지 추가 (#23)</div>
+  <div class="example-row ok" style="margin-bottom:16px;"><span class="mark">✓</span> [fix] 프로필 이미지 안 보이는 버그 수정 (#12)</div>
+
+  <p class="section-title">PR 본문 템플릿</p>
+  <div class="code-block">## 무엇을 했나요?<br>(어떤 기능을 만들었거나 어떤 버그를 고쳤는지 간단히 설명)<br><br>## 확인해 주세요<br>- [ ] 항목 1<br>- [ ] 항목 2</div>
+
+  <p class="section-title">머지 규칙</p>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><td style="width:140px; color:var(--text2);">Approve</td><td>팀원 1명 이상의 승인이 있어야 머지할 수 있습니다.</td></tr>
+        <tr><td style="color:var(--text2);">리뷰 응답</td><td>코멘트는 최대한 빠르게 확인하고 답변해 주세요.</td></tr>
+        <tr><td style="color:var(--text2);">브랜치 정리</td><td>머지 후에는 해당 브랜치를 삭제해 주세요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<hr>
+
+<!-- 작업 순서 -->
+<div class="section">
+  <p class="section-label">작업 순서 (GitHub Desktop 기준)</p>
+  <ul class="step-list">
+    <li class="step-item">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <p class="step-title">이슈 생성</p>
+        <p class="step-desc">GitHub 웹사이트 → 레포 → <span class="step-code">Issues</span> 탭 → <span class="step-code">New issue</span>. 내가 할 작업을 간단히 적고 등록합니다. 이슈 번호(예: #23)가 자동으로 생성됩니다.</p>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <p class="step-title">브랜치 만들기</p>
+        <p class="step-desc"><span class="step-code">Current Branch</span> → <span class="step-code">New Branch</span> → 이름 입력 (예: <span class="step-code">feat/23-login-page</span>) → <span class="step-code">Create Branch</span></p>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <p class="step-title">코드 작성 후 커밋</p>
+        <p class="step-desc">변경 파일 체크 → Summary 칸에 커밋 메시지 입력 (예: <span class="step-code">feat: 로그인 페이지 UI 추가</span>) → Commit 버튼 클릭</p>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <p class="step-title">GitHub에 올리기</p>
+        <p class="step-desc"><span class="step-code">Publish branch</span> (또는 <span class="step-code">Push origin</span>) 클릭. 내 브랜치가 GitHub에 업로드됩니다.</p>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <p class="step-title">PR 생성</p>
+        <p class="step-desc"><span class="step-code">Create Pull Request</span> 클릭 → 브라우저에서 제목·본문 작성 → Reviewers에서 팀원 지정 → <span class="step-code">Create pull request</span></p>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <p class="step-title">리뷰 → 머지 → 브랜치 삭제</p>
+        <p class="step-desc">팀원 Approve 받으면 <span class="step-code">Merge pull request</span> 클릭 → main에 반영. 머지 후 <span class="step-code">Delete branch</span>로 브랜치를 정리합니다.</p>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<hr>
+
+<!-- 자주 하는 실수 -->
+<div class="section">
+  <p class="section-label">참고</p>
+  <p class="section-title">자주 발생하는 실수와 올바른 방법</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>실수</th><th>올바른 방법</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-gray">main</span>에 직접 커밋</td><td>브랜치를 만들고 PR로 머지</td></tr>
+        <tr><td>커밋 메시지를 <span class="badge badge-gray">수정</span>, <span class="badge badge-gray">aaaa</span>로 작성</td><td><span class="badge badge-gray">feat: ...</span> / <span class="badge badge-gray">fix: ...</span> 형식 사용</td></tr>
+        <tr><td>브랜치 이름에 대문자·한글 사용</td><td>영어 소문자만 사용</td></tr>
+        <tr><td>여러 작업을 한 번에 커밋</td><td>작업 단위마다 커밋</td></tr>
+        <tr><td>이슈 번호 없이 브랜치 생성</td><td><span class="badge badge-gray">feat/23-기능명</span> 형식으로 이슈번호 포함</td></tr>
+        <tr><td>PR 머지 후 브랜치를 삭제하지 않음</td><td>머지 즉시 브랜치 삭제</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>
